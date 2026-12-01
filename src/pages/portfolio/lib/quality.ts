@@ -2,13 +2,19 @@ import { useEffect, useState } from 'react';
 
 export type Quality = 'high' | 'low' | 'static';
 
+let webGL2: boolean | undefined;
+
+/** three r179 needs WebGL2. Probed once; the probe context is released straight away. */
 function hasWebGL(): boolean {
+	if (webGL2 !== undefined) return webGL2;
 	try {
-		const canvas = document.createElement('canvas');
-		return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+		const gl = document.createElement('canvas').getContext('webgl2');
+		gl?.getExtension('WEBGL_lose_context')?.loseContext();
+		webGL2 = Boolean(gl);
 	} catch {
-		return false;
+		webGL2 = false;
 	}
+	return webGL2;
 }
 
 function matches(query: string): boolean {
@@ -26,7 +32,7 @@ export function detectQuality(): Quality {
 }
 
 /**
- * `'static'`: reduced motion or no WebGL (no Canvas at all). `'low'`: coarse pointer, narrow viewport or few cores.
+ * `'static'`: reduced motion or no WebGL2 (no Canvas at all). `'low'`: coarse pointer, narrow viewport or few cores.
  * `'high'`: everything else. The tier is final on the first render; it only changes later if the user toggles
  * reduced motion, so the Canvas is never mounted and then torn down on load.
  */

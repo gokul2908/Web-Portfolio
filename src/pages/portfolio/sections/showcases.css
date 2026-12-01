@@ -115,7 +115,8 @@
 
 /*
  * The action. It must stay unpositioned and untransformed so its ::after covers the whole card: that makes the
- * card clickable while the action remains the card's only focusable control.
+ * card clickable while the action remains the card's only focusable control. The camera action
+ * (--own) keeps its hit area to the button, so a stray click on the card never asks for the camera.
  */
 .gk .gk-showcase__action {
 	margin-top: auto;
@@ -129,6 +130,18 @@
 	inset: 0;
 	border-radius: var(--gk-radius-card);
 	cursor: pointer;
+}
+
+.gk .gk-showcase__action--own::after {
+	content: none;
+}
+
+/* Description and tech pills sit above the stretched hit area so their text can be selected. */
+.gk .gk-showcase .gk-showcase__desc,
+.gk .gk-showcase .gk-showcase__tech {
+	position: relative;
+	z-index: 1;
+	pointer-events: auto;
 }
 
 .gk .gk-showcase__icon {

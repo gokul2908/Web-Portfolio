@@ -4,6 +4,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactEl
 import './tokens.css';
 import { meta, person } from './content';
 import { PortfolioActions, type PortfolioActionsValue } from './lib/actions';
+import ErrorBoundary from './lib/ErrorBoundary';
 import { useQuality } from './lib/quality';
 import { useScrollSync } from './lib/scroll';
 import Nav from './sections/Nav';
@@ -14,10 +15,12 @@ import Skills from './sections/Skills';
 import Contact from './sections/Contact';
 
 const Scene = lazy(() => import('./scene/Scene'));
-const ResumeModal = lazy(() => import('../../components/resumeModal'));
-const VideoBGEffectModal = lazy(() =>
-	import('../../components/videobgeffectmodal').then((m) => ({ default: m.VideoBGEffectModal })),
-);
+const loadResumeModal = () => import('../../components/resumeModal');
+const loadVideoBGEffectModal = () =>
+	import('../../components/videobgeffectmodal').then((m) => ({ default: m.VideoBGEffectModal }));
+// A lazy component that failed to load keeps failing, so a failed modal gets a fresh one and the next click retries.
+let ResumeModal = lazy(loadResumeModal);
+let VideoBGEffectModal = lazy(loadVideoBGEffectModal);
 
 const backdrop = <div className="gk-backdrop" aria-hidden="true" />;
 
@@ -28,7 +31,8 @@ export default function Portfolio(): ReactElement {
 	// The Resume modal stays mounted after its first open so its close transition can play.
 	const [resumeLoaded, setResumeLoaded] = useState(false);
 	const [resumeOpen, setResumeOpen] = useState(false);
-	// The video modal grabs the webcam while mounted, so it is mounted only while open.
+	// The video modal is mounted only while open: unmounting runs its cleanup, which stops the camera (and cancels a
+	// start that is still loading the model or waiting for camera permission).
 	const [videoOpen, setVideoOpen] = useState(false);
 
 	const openResume = useCallback(() => {
@@ -36,6 +40,15 @@ export default function Portfolio(): ReactElement {
 		setResumeOpen(true);
 	}, []);
 	const openVideoEffect = useCallback(() => setVideoOpen(true), []);
+	const onResumeError = useCallback(() => {
+		ResumeModal = lazy(loadResumeModal);
+		setResumeOpen(false);
+		setResumeLoaded(false);
+	}, []);
+	const onVideoError = useCallback(() => {
+		VideoBGEffectModal = lazy(loadVideoBGEffectModal);
+		setVideoOpen(false);
+	}, []);
 	const actions = useMemo<PortfolioActionsValue>(
 		() => ({ openResume, openVideoEffect }),
 		[openResume, openVideoEffect],
@@ -58,9 +71,11 @@ export default function Portfolio(): ReactElement {
 				{quality === 'static' ? (
 					backdrop
 				) : (
-					<Suspense fallback={backdrop}>
-						<Scene quality={quality} />
-					</Suspense>
+					<ErrorBoundary fallback={backdrop}>
+						<Suspense fallback={backdrop}>
+							<Scene quality={quality} />
+						</Suspense>
+					</ErrorBoundary>
 				)}
 				<div className="gk-content">
 					<Nav />
@@ -74,14 +89,18 @@ export default function Portfolio(): ReactElement {
 				</div>
 			</div>
 			{resumeLoaded && (
-				<Suspense fallback={null}>
-					<ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} resumeUrl={person.resumeUrl} />
-				</Suspense>
+				<ErrorBoundary fallback={null} onError={onResumeError}>
+					<Suspense fallback={null}>
+						<ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} resumeUrl={person.resumeUrl} />
+					</Suspense>
+				</ErrorBoundary>
 			)}
 			{videoOpen && (
-				<Suspense fallback={null}>
-					<VideoBGEffectModal open={videoOpen} setOpen={setVideoOpen} />
-				</Suspense>
+				<ErrorBoundary fallback={null} onError={onVideoError}>
+					<Suspense fallback={null}>
+						<VideoBGEffectModal open={videoOpen} setOpen={setVideoOpen} />
+					</Suspense>
+				</ErrorBoundary>
 			)}
 		</PortfolioActions.Provider>
 	);

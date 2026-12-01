@@ -61,7 +61,6 @@ export interface SectionHeading {
 
 export const person = {
 	name: 'Gokulkumar M',
-	firstName: 'Gokulkumar',
 	role: 'Full-Stack Developer',
 	location: 'Bengaluru, India',
 	oneLiner:
@@ -90,12 +89,14 @@ export const nav: { items: NavItem[]; resumeLabel: string; menuLabel: string; cl
 	closeLabel: 'Close menu',
 };
 
-export const sections: Record<SectionId, SectionHeading> = {
-	home: { id: 'home', label: '00 / INTRO', heading: person.name },
+// The Intro has no section heading (it shows the name) and Contact's big line comes from `contact`.
+export const sections: Record<'work' | 'about' | 'skills', SectionHeading> & {
+	contact: Omit<SectionHeading, 'heading'>;
+} = {
 	work: { id: 'work', label: '01 / WORK', heading: 'Things I have built' },
 	about: { id: 'about', label: '02 / ABOUT', heading: 'Where I have worked' },
 	skills: { id: 'skills', label: '03 / SKILLS', heading: 'What I work with' },
-	contact: { id: 'contact', label: '04 / CONTACT', heading: 'Let us build something' },
+	contact: { id: 'contact', label: '04 / CONTACT' },
 };
 
 export const intro = {
@@ -135,7 +136,7 @@ export const showcases: Showcase[] = [
 		kind: 'Game',
 		art: 'road',
 		description:
-			'An endless runner down a neon track: dodge blocks and pillars, jump low bars, grab crystals, and survive as the speed keeps rising. Keyboard or touch, with synthesised sound.',
+			'An endless runner down a neon track: dodge blocks and pillars, jump low bars, grab crystals, and survive as the speed climbs. Keyboard or touch, with synthesised sound.',
 		tech: ['Three.js', 'JavaScript', 'Web Audio API', 'Pointer Events'],
 		action: { type: 'href', href: '/games/neon-drift.html', label: 'Play Neon Drift', external: false },
 	},

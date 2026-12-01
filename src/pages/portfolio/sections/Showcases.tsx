@@ -1,5 +1,7 @@
 // Showcases (`#work`): five tilting cards, the Typing Trainer as a wide feature card.
-// Each card has exactly one focusable control, the action; its hit area is stretched over the whole card in CSS.
+// Each card has exactly one focusable control, the action; for links its hit area is stretched over the whole card in
+// CSS (the description and tech pills stay above it, so their text can be selected). The camera action is not
+// stretched: only its own button opens the camera dialog.
 import { Link } from 'react-router-dom';
 import { sections, showcases, type Showcase } from '../content';
 import { usePortfolioActions } from '../lib/actions';
@@ -52,7 +54,7 @@ function ShowcaseAction({ showcase }: { showcase: Showcase }) {
 			);
 		case 'openVideoEffect':
 			return (
-				<button type="button" className={className} onClick={openVideoEffect}>
+				<button type="button" className={`${className} gk-showcase__action--own`} onClick={openVideoEffect}>
 					{content}
 				</button>
 			);

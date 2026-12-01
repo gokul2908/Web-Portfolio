@@ -11,18 +11,6 @@ const SCROLLED_AT = 40;
 const DESKTOP_QUERY = '(min-width: 761px)';
 const MENU_ID = 'gk-nav-menu';
 
-function prefersReducedMotion(): boolean {
-	return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-/** Scrolls to a section, smoothly unless reduced motion is asked for, and records the hash. */
-function goTo(id: string): void {
-	const target = document.getElementById(id);
-	if (!target) return;
-	target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-	if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`);
-}
-
 /** Which nav section the reading line (40% down the viewport) is in; Contact once the page bottom is reached. */
 function findActive(): ActiveId {
 	const doc = document.documentElement;
@@ -110,7 +98,8 @@ export default function Nav(): ReactElement {
 		};
 	}, [open]);
 
-	// While open: focus the first item, trap Tab, close on Escape. On close: give focus back to the menu button.
+	// While open: focus the first item, trap Tab, close on Escape. On close: give focus back to the menu button, or
+	// at least take it out of the now hidden overlay.
 	useEffect(() => {
 		if (!open) return;
 		const overlay = overlayRef.current;
@@ -143,6 +132,9 @@ export default function Nav(): ReactElement {
 		return () => {
 			document.removeEventListener('keydown', onKey);
 			if (restoreFocusRef.current) menuButton?.focus({ preventScroll: true });
+			else if (document.activeElement instanceof HTMLElement && overlay?.contains(document.activeElement)) {
+				document.activeElement.blur();
+			}
 		};
 	}, [open, closeMenu]);
 
@@ -158,20 +150,25 @@ export default function Nav(): ReactElement {
 		return () => query.removeEventListener('change', onChange);
 	}, [open, closeMenu]);
 
+	// With the menu closed the browser follows the link itself (smooth scroll and scroll-margin come from CSS, and
+	// the focus starting point moves to the section). From the open menu: close it first, then navigate.
 	const onLinkClick = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
-		if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
-		event.preventDefault();
-		if (open) {
-			closeMenu(true);
-			// The scroll lock is released in the commit above; scroll on the next frame.
-			window.requestAnimationFrame(() => goTo(id));
-		} else {
-			goTo(id);
+		if (!open || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) {
+			return;
 		}
+		event.preventDefault();
+		closeMenu(false);
+		// The scroll lock is released in the commit above; navigate on the next frame. (Setting `location.hash` to the
+		// current value would do nothing; assigning the href navigates again.)
+		window.requestAnimationFrame(() => {
+			window.location.href = `#${id}`;
+		});
 	};
 
+	// The Resume dialog gives focus back to whatever had it when it opened, so that must not be the hidden menu.
 	const onResumeFromMenu = () => {
 		closeMenu(false);
+		menuButtonRef.current?.focus({ preventScroll: true });
 		openResume();
 	};
 

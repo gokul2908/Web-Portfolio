@@ -1,6 +1,8 @@
 // The 3D layer behind the whole portfolio: a fixed, transparent Canvas with the core, the particle field and
 // (on `high`) a subtle bloom. Scroll and pointer are read from `window`; nothing here updates React state per frame.
-import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+// A render error in here (or a failed import of this module) is caught by the ErrorBoundary in ../index.tsx, which
+// shows the static CSS backdrop. Shader compile errors do not throw: three.js only logs them.
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Canvas, type RootState } from '@react-three/fiber';
 import Core from './Core';
 import Director from './Director';
@@ -14,22 +16,9 @@ type Quality = 'high' | 'low';
 const Effects = lazy(() => import('./Effects'));
 
 const TIER: Record<Quality, { particles: number; detail: number }> = {
-	high: { particles: 4000, detail: 48 },
+	high: { particles: 4000, detail: 24 },
 	low: { particles: 1300, detail: 20 },
 };
-
-/** If anything in the 3D layer throws (shader compile, driver trouble), fall back to the static CSS backdrop. */
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-	state = { failed: false };
-
-	static getDerivedStateFromError() {
-		return { failed: true };
-	}
-
-	render() {
-		return this.state.failed ? <div className="gk-backdrop" aria-hidden="true" /> : this.props.children;
-	}
-}
 
 function World({ quality }: { quality: Quality }) {
 	const rig = useMemo(createRig, []);
@@ -75,27 +64,25 @@ export default function Scene({ quality }: { quality: Quality }) {
 
 	const high = quality === 'high';
 	return (
-		<SceneBoundary>
-			<Canvas
-				className="gk-canvas"
-				aria-hidden="true"
-				style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none' }}
-				dpr={high ? [1, 1.75] : 1}
-				frameloop={visible && !contextLost ? 'always' : 'never'}
-				camera={{ position: [0, 0, 6], fov: 45, near: 0.1, far: 80 }}
-				// `high` anti-aliases in the composer (multisampling), so the default framebuffer skips MSAA there.
-				gl={{ antialias: !high, alpha: true, powerPreference: 'high-performance' }}
-				// No tone mapping, so the colours match the CSS tokens on both tiers.
-				flat
-				onCreated={onCreated}
-			>
-				<World quality={quality} />
-				{high && (
-					<Suspense fallback={null}>
-						<Effects />
-					</Suspense>
-				)}
-			</Canvas>
-		</SceneBoundary>
+		<Canvas
+			className="gk-canvas"
+			aria-hidden="true"
+			style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none' }}
+			dpr={high ? [1, 1.75] : 1}
+			frameloop={visible && !contextLost ? 'always' : 'never'}
+			camera={{ position: [0, 0, 6], fov: 45, near: 0.1, far: 80 }}
+			// `high` anti-aliases in the composer (multisampling), so the default framebuffer skips MSAA there.
+			gl={{ antialias: !high, alpha: true, powerPreference: 'high-performance' }}
+			// No tone mapping, so the colours match the CSS tokens on both tiers.
+			flat
+			onCreated={onCreated}
+		>
+			<World quality={quality} />
+			{high && (
+				<Suspense fallback={null}>
+					<Effects />
+				</Suspense>
+			)}
+		</Canvas>
 	);
 }

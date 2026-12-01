@@ -6,7 +6,8 @@
 //
 // Depth: give a direct child of the card the class `gk-tilt-layer` and set `--gk-tilt-z` (default 20px) to lift
 // it while the card is active. Layers must stay direct children of the card and are not hit-testable
-// (`pointer-events: none`), so a stretched link or button underneath keeps receiving clicks.
+// (`pointer-events: none`) unless the card opts a layer back in, so a stretched link or button underneath keeps
+// receiving clicks.
 //
 // Tilt is off for coarse pointers and for `prefers-reduced-motion: reduce`; the card then stays flat and only
 // its edge brightens on hover and focus.

@@ -22,6 +22,8 @@ export class VideoProcessor {
 
 	// State
 	private isRunning = false;
+	/** Bumped by stop(); a start() still awaiting sees the change and gives up. */
+	private generation = 0;
 	private stream: MediaStream | null = null;
 	private sx = 0;
 	private sy = 0;
@@ -68,12 +70,18 @@ export class VideoProcessor {
 			);
 		});
 
+		// stop() bumps the generation; if it changes while we await, this start was cancelled. A later start()
+		// takes a fresh generation, so restarting the same instance still works.
+		const generation = ++this.generation;
+		const cancelled = () => generation !== this.generation;
+
 		try {
 			// Initialize MediaPipe models
 			const vision = await FilesetResolver.forVisionTasks(
 				'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm',
 			);
-			this.imageSegmenter = await ImageSegmenter.createFromOptions(vision, {
+			if (cancelled()) return;
+			const imageSegmenter = await ImageSegmenter.createFromOptions(vision, {
 				baseOptions: {
 					modelAssetPath:
 						'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/latest/selfie_segmenter_landscape.tflite',
@@ -82,11 +90,22 @@ export class VideoProcessor {
 				runningMode: 'VIDEO',
 				outputConfidenceMasks: true,
 			});
+			if (cancelled()) {
+				imageSegmenter.close();
+				return;
+			}
+			this.imageSegmenter = imageSegmenter;
 
 			// Get webcam stream
-			this.stream = await navigator.mediaDevices.getUserMedia({
+			const stream = await navigator.mediaDevices.getUserMedia({
 				video: true,
 			});
+			if (cancelled()) {
+				// stop() already closed the segmenter (it was set above); only the new camera tracks are left.
+				stream.getTracks().forEach((track) => track.stop());
+				return;
+			}
+			this.stream = stream;
 			this.videoEl.srcObject = this.stream;
 
 			await new Promise((resolve) => {
@@ -95,6 +114,7 @@ export class VideoProcessor {
 					resolve(true);
 				};
 			});
+			if (cancelled()) return;
 
 			this.sWidth = this.videoEl.videoWidth;
 			this.sHeight = this.videoEl.videoHeight;
@@ -104,6 +124,7 @@ export class VideoProcessor {
 			this.canvasEl.style.width = '100%';
 
 			await this.prepareBackgroundImage();
+			if (cancelled()) return;
 
 			this.isRunning = true;
 			this.autocropToFace();
@@ -354,6 +375,7 @@ export class VideoProcessor {
 	}
 
 	public stop() {
+		this.generation++;
 		this.isRunning = false;
 		this.stream?.getTracks().forEach((track) => track.stop());
 		this.imageSegmenter?.close();

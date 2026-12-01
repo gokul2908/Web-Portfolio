@@ -23,6 +23,8 @@ export default function Director({ rig, pointer }: { rig: Rig; pointer: PointerT
 	// 30 frames, in case the layout shifted under a still page).
 	const cache = useRef({ y: Number.NaN, vh: Number.NaN, frames: 0, stage: 0 });
 	const idle = useRef(0);
+	// Reused every frame so the loop allocates nothing.
+	const targetRef = useRef({ x: 0, y: 0, z: 0, radius: 0 });
 
 	useFrame((state, rawDelta) => {
 		const dt = Math.min(rawDelta, 0.1);
@@ -47,12 +49,11 @@ export default function Director({ rig, pointer }: { rig: Rig; pointer: PointerT
 		const distance = Math.max(0.5, pose.camera.z - pose.core.z);
 		const halfH = distance * Math.tan(degToRad(fov) / 2);
 		const halfW = halfH * aspect;
-		const target = {
-			x: pose.camera.x + pose.core.x * halfW,
-			y: pose.camera.y + pose.core.y * halfH,
-			z: pose.core.z,
-			radius: Math.min(pose.core.sizeH * halfH, pose.core.sizeW * halfW),
-		};
+		const target = targetRef.current;
+		target.x = pose.camera.x + pose.core.x * halfW;
+		target.y = pose.camera.y + pose.core.y * halfH;
+		target.z = pose.core.z;
+		target.radius = Math.min(pose.core.sizeH * halfH, pose.core.sizeW * halfW);
 		const travel = travelFor(c.stage, scrollState.progress);
 
 		if (!rig.ready) {
