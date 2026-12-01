@@ -1,0 +1,153 @@
+.gk .gk-art-orbs {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.gk .gk-art-orbs__floor path {
+	fill: color-mix(in oklch, var(--gk-violet) 10%, var(--gk-bg));
+	stroke: color-mix(in oklch, var(--gk-violet) 40%, transparent);
+	stroke-width: 0.4;
+}
+
+.gk .gk-art-orbs__cube-top {
+	fill: color-mix(in oklch, var(--gk-art-red) 85%, var(--gk-text));
+}
+
+.gk .gk-art-orbs__cube-left {
+	fill: color-mix(in oklch, var(--gk-art-red) 70%, var(--gk-bg));
+}
+
+.gk .gk-art-orbs__cube-right {
+	fill: color-mix(in oklch, var(--gk-art-red) 45%, var(--gk-bg));
+}
+
+.gk .gk-art-orbs__castle {
+	filter: drop-shadow(0 0 3px color-mix(in oklch, var(--gk-art-red) 45%, transparent));
+}
+
+.gk .gk-art-orbs__gate-field {
+	fill: color-mix(in oklch, var(--gk-art-green) 28%, transparent);
+	stroke: var(--gk-art-green);
+	stroke-width: 0.5;
+	animation: gk-art-orbs-gate 1.4s ease-in-out -0.35s infinite;
+}
+
+.gk .gk-art-orbs__gate-post {
+	fill: var(--gk-art-green);
+}
+
+.gk .gk-art-orbs__gate-label {
+	fill: var(--gk-text);
+	font-family: var(--gk-font-mono);
+	font-size: 6px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+}
+
+.gk .gk-art-orbs__halo {
+	fill: color-mix(in oklch, var(--gk-cyan) 30%, transparent);
+}
+
+.gk .gk-art-orbs__core {
+	fill: var(--gk-cyan);
+}
+
+/* Both orbs of a pair travel together up to the gate, then split: one orb in, two out. */
+.gk .gk-art-orbs__orb {
+	animation: 1.5s linear infinite;
+}
+
+.gk .gk-art-orbs__orb--left {
+	animation-name: gk-art-orbs-left;
+}
+
+.gk .gk-art-orbs__orb--right {
+	animation-name: gk-art-orbs-right;
+}
+
+.gk .gk-art-orbs__pair--0 .gk-art-orbs__orb {
+	animation-delay: -0.3s;
+}
+
+.gk .gk-art-orbs__pair--1 .gk-art-orbs__orb {
+	animation-delay: -0.8s;
+}
+
+.gk .gk-art-orbs__pair--2 .gk-art-orbs__orb {
+	animation-delay: -1.3s;
+}
+
+.gk .gk-art-orbs__barrel {
+	fill: color-mix(in oklch, var(--gk-violet) 55%, var(--gk-bg));
+	stroke: var(--gk-cyan);
+	stroke-width: 0.6;
+	animation: gk-art-orbs-recoil 0.5s ease-out -0.1s infinite;
+}
+
+.gk .gk-art-orbs__base {
+	fill: var(--gk-bg-raised);
+	stroke: color-mix(in oklch, var(--gk-cyan) 60%, transparent);
+	stroke-width: 0.6;
+}
+
+@keyframes gk-art-orbs-left {
+	0% {
+		transform: translate(0, 0);
+		opacity: 0;
+	}
+	8% {
+		opacity: 1;
+	}
+	45% {
+		transform: translate(0, -24px);
+	}
+	88% {
+		opacity: 1;
+	}
+	100% {
+		transform: translate(-11px, -48px);
+		opacity: 0;
+	}
+}
+
+@keyframes gk-art-orbs-right {
+	0% {
+		transform: translate(0, 0);
+		opacity: 0;
+	}
+	8% {
+		opacity: 1;
+	}
+	45% {
+		transform: translate(0, -24px);
+	}
+	88% {
+		opacity: 1;
+	}
+	100% {
+		transform: translate(11px, -48px);
+		opacity: 0;
+	}
+}
+
+@keyframes gk-art-orbs-recoil {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	20% {
+		transform: translateY(1.5px);
+	}
+}
+
+@keyframes gk-art-orbs-gate {
+	0%,
+	100% {
+		fill-opacity: 0.7;
+	}
+	50% {
+		fill-opacity: 1;
+	}
+}

@@ -1,0 +1,206 @@
+/* Intro (id `home`). Full viewport, text left on wide screens (the 3D core sits on the right), text low on
+   portrait screens (the core sits centred and high, behind/above it). */
+
+.gk .gk-section.gk-intro {
+	position: relative;
+	display: flex;
+	align-items: center;
+	min-height: 100vh;
+	min-height: 100svh;
+	padding-block: calc(var(--gk-nav-h) + 2rem) 7rem;
+}
+
+.gk .gk-intro__inner {
+	/* Leaves the right half of a wide screen to the core. */
+	max-width: min(40rem, 48vw);
+}
+
+.gk .gk-label.gk-intro__label {
+	margin: 0 0 1.5rem;
+}
+
+.gk .gk-intro__name {
+	font-size: var(--gk-size-display);
+	font-weight: 800;
+	line-height: 0.92;
+	letter-spacing: -0.035em;
+}
+
+/* Each word is revealed from behind its own mask; padding keeps ascenders and descenders unclipped. */
+.gk .gk-intro__mask {
+	display: inline-block;
+	vertical-align: bottom;
+	overflow: hidden;
+	padding-block: 0.08em 0.1em;
+	margin-block: -0.08em -0.1em;
+}
+
+.gk .gk-intro__word {
+	display: inline-block;
+	animation: gk-intro-slide 1s var(--gk-ease) calc(0.15s + var(--gk-i, 0) * 0.09s) both;
+}
+
+/* The other lines: a short rise with a fade. The hidden state lives only in the keyframes' `from`, so with no
+   animation (reduced motion) the text is simply there. */
+.gk .gk-intro__rise {
+	animation: gk-intro-rise 0.9s var(--gk-ease) calc(0.15s + var(--gk-i, 0) * 0.09s) both;
+}
+
+@keyframes gk-intro-slide {
+	from {
+		transform: translateY(110%);
+	}
+}
+
+@keyframes gk-intro-rise {
+	from {
+		opacity: 0;
+		transform: translateY(24px);
+	}
+}
+
+/* Wide screens: the whole name on one line, sized to stay clear of the core on the right. */
+@media (min-width: 900px) {
+	.gk .gk-intro__name {
+		font-size: clamp(2.75rem, 6.4vw, 5.75rem);
+		white-space: nowrap;
+	}
+}
+
+.gk .gk-intro__word--accent {
+	background: linear-gradient(100deg, var(--gk-violet), var(--gk-cyan));
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+
+.gk .gk-intro__role {
+	margin-top: 1.5rem;
+	font-family: var(--gk-font-heading);
+	font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+	font-weight: 500;
+	line-height: 1.25;
+	letter-spacing: -0.01em;
+}
+
+.gk .gk-intro__line {
+	margin-top: 1rem;
+	max-width: 34rem;
+	color: var(--gk-text-dim);
+}
+
+.gk .gk-intro__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-top: 2.25rem;
+}
+
+/* Scroll hint: a mono label over a thin line with a light running down it. */
+.gk .gk-intro__hint {
+	position: absolute;
+	inset-inline: 0;
+	bottom: clamp(1.25rem, 4vh, 2.5rem);
+	width: max-content;
+	margin-inline: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.75rem;
+	font-family: var(--gk-font-mono);
+	font-size: var(--gk-size-label);
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	text-decoration: none;
+	color: var(--gk-text-dim);
+	transition: color 0.3s var(--gk-ease);
+	animation: gk-intro-fade 0.8s var(--gk-ease) 0.7s both;
+}
+
+@keyframes gk-intro-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+.gk .gk-intro__hint:hover {
+	color: var(--gk-text);
+}
+
+.gk .gk-intro__hint-line {
+	position: relative;
+	display: block;
+	width: 1px;
+	height: 3rem;
+	overflow: hidden;
+	background: var(--gk-line);
+}
+
+.gk .gk-intro__hint-line::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(to bottom, transparent, var(--gk-cyan));
+	transform: translateY(-100%);
+	animation: gk-intro-hint 2.4s var(--gk-ease) infinite;
+}
+
+@keyframes gk-intro-hint {
+	0% {
+		transform: translateY(-100%);
+	}
+	70%,
+	100% {
+		transform: translateY(100%);
+	}
+}
+
+/* Portrait and square screens: text sits low, the core floats above it. A soft shadow keeps the text readable
+   where it crosses the core. */
+@media (max-aspect-ratio: 1/1) {
+	/* The top padding tracks the core's lower edge (it is placed as a fraction of the viewport), so the text
+	   always starts below it; on short phones the section simply grows past one viewport. */
+	.gk .gk-section.gk-intro {
+		align-items: flex-end;
+		padding-top: max(calc(var(--gk-nav-h) + 2rem), 44svh);
+		padding-bottom: 7.5rem;
+	}
+
+	.gk .gk-intro__inner {
+		max-width: 36rem;
+		text-shadow: 0 1px 24px var(--gk-bg);
+	}
+
+	.gk .gk-intro__word--accent {
+		text-shadow: none;
+	}
+}
+
+/* Short landscape screens: no room for the hint under the actions. */
+@media (max-height: 520px) {
+	.gk .gk-section.gk-intro {
+		padding-bottom: 3rem;
+	}
+
+	.gk .gk-intro__hint {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gk .gk-intro__word,
+	.gk .gk-intro__rise,
+	.gk .gk-intro__hint {
+		animation: none;
+	}
+
+	.gk .gk-intro__hint-line::after {
+		animation: none;
+		transform: none;
+		opacity: 0.6;
+	}
+
+	.gk .gk-intro__hint {
+		transition: none;
+	}
+}

@@ -1,0 +1,80 @@
+/* Skills: compact group cards; pills reveal with a stagger (translate) and lift on hover (transform). */
+.gk .gk-skills {
+	margin-top: 2.5rem;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+	gap: 1rem;
+}
+
+.gk .gk-skills .gk-skills__group {
+	padding: 1.5rem;
+	border: 1px solid var(--gk-line);
+	border-radius: var(--gk-radius-card);
+	background: linear-gradient(
+		160deg,
+		color-mix(in oklch, var(--gk-bg-raised) 85%, transparent),
+		color-mix(in oklch, var(--gk-bg) 60%, transparent)
+	);
+	transition-delay: calc(var(--gk-group, 0) * 80ms);
+}
+
+.gk .gk-skills__name {
+	display: flex;
+	align-items: baseline;
+	gap: 0.75rem;
+	font-size: 1.125rem;
+}
+
+.gk .gk-skills__count {
+	font-family: var(--gk-font-mono);
+	font-size: var(--gk-size-label);
+	font-weight: 400;
+	letter-spacing: 0.14em;
+	color: var(--gk-cyan);
+}
+
+.gk .gk-skills__list {
+	list-style: none;
+	margin: 1.25rem 0 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.gk .gk-skills .gk-skills__pill {
+	background: color-mix(in oklch, var(--gk-bg) 55%, transparent);
+	color: var(--gk-text);
+	opacity: 0;
+	translate: 0 10px;
+	cursor: default;
+	transition:
+		opacity 0.5s var(--gk-ease) calc(var(--gk-group, 0) * 80ms + 150ms + var(--gk-i, 0) * 45ms),
+		translate 0.5s var(--gk-ease) calc(var(--gk-group, 0) * 80ms + 150ms + var(--gk-i, 0) * 45ms),
+		transform 0.25s var(--gk-ease),
+		border-color 0.25s var(--gk-ease),
+		box-shadow 0.25s var(--gk-ease);
+}
+
+.gk .gk-skills .is-in .gk-skills__pill {
+	opacity: 1;
+	translate: 0 0;
+}
+
+.gk .gk-skills .gk-skills__pill:hover {
+	transform: translateY(-2px);
+	border-color: color-mix(in oklch, var(--gk-cyan) 60%, transparent);
+	box-shadow: 0 6px 18px -8px color-mix(in oklch, var(--gk-cyan) 60%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gk .gk-skills .gk-skills__pill {
+		opacity: 1;
+		translate: none;
+		transition: none;
+	}
+
+	.gk .gk-skills .gk-skills__pill:hover {
+		transform: none;
+	}
+}

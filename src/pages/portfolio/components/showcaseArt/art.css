@@ -1,0 +1,32 @@
+/* Shared frame for every Showcase illustration. Keyframe names are prefixed gk-art-<key>- (they are global). */
+
+.gk .gk-art {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	overflow: hidden;
+	border-radius: 14px;
+	container-type: inline-size;
+	background:
+		radial-gradient(120% 90% at 50% 0%, color-mix(in oklch, var(--gk-violet) 14%, transparent), transparent 60%),
+		var(--gk-bg);
+	box-shadow: 0 0 0 1px var(--gk-line) inset;
+	user-select: none;
+}
+
+/* Two colours the Orb Rush art needs (a green gate, red castle cubes), mixed from the tokens. */
+.gk .gk-art {
+	--gk-art-green: color-mix(in oklch, var(--gk-cyan), var(--gk-warm));
+	--gk-art-red: color-mix(in oklch, var(--gk-violet) 40%, var(--gk-warm));
+}
+
+/*
+ * Reduced motion: every loop stops. Animated parts carry non-zero negative delays, so a paused animation
+ * freezes on a visible mid-loop frame instead of its first keyframe.
+ */
+@media (prefers-reduced-motion: reduce) {
+	.gk .gk-art,
+	.gk .gk-art * {
+		animation-play-state: paused !important;
+	}
+}

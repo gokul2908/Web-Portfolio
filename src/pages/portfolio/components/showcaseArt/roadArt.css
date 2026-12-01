@@ -1,0 +1,197 @@
+/* Horizon sits at 38% of the panel height (23.75cqi of 62.5cqi). */
+.gk .gk-art-road {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		to bottom,
+		var(--gk-bg) 0%,
+		color-mix(in oklch, var(--gk-violet) 22%, var(--gk-bg)) 38%,
+		var(--gk-bg) 38%
+	);
+}
+
+.gk .gk-art-road__sun {
+	position: absolute;
+	left: 50%;
+	top: calc(38% - 16cqi);
+	width: 32cqi;
+	height: 16cqi;
+	margin-left: -16cqi;
+	border-radius: 16cqi 16cqi 0 0;
+	background: linear-gradient(to bottom, var(--gk-warm), var(--gk-violet));
+	opacity: 0.75;
+	-webkit-mask: repeating-linear-gradient(to bottom, #000 0 2cqi, transparent 2cqi 2.8cqi);
+	mask: repeating-linear-gradient(to bottom, #000 0 2cqi, transparent 2cqi 2.8cqi);
+}
+
+/* A horizontal plane seen from above: its far edge vanishes at the perspective origin (the horizon). */
+.gk .gk-art-road__stage {
+	position: absolute;
+	inset: 0;
+	perspective: 34cqi;
+	perspective-origin: 50% 38%;
+}
+
+.gk .gk-art-road__floor {
+	position: absolute;
+	left: 50%;
+	bottom: 0;
+	width: 200cqi;
+	height: 600cqi;
+	margin-left: -100cqi;
+	overflow: hidden;
+	transform-origin: 50% 100%;
+	transform: rotateX(89deg);
+}
+
+/* One period (20cqi) taller than the floor, sliding toward the viewer and looping seamlessly. */
+.gk .gk-art-road__scroll {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: -20cqi;
+	bottom: 0;
+	background:
+		linear-gradient(
+			to right,
+			transparent calc(50% - 22cqi),
+			var(--gk-cyan) calc(50% - 22cqi) calc(50% - 21.2cqi),
+			color-mix(in oklch, var(--gk-violet) 10%, var(--gk-bg)) calc(50% - 21.2cqi) calc(50% + 21.2cqi),
+			var(--gk-cyan) calc(50% + 21.2cqi) calc(50% + 22cqi),
+			transparent calc(50% + 22cqi)
+		),
+		linear-gradient(to bottom, color-mix(in oklch, var(--gk-violet) 55%, transparent) 0 0.5cqi, transparent 0.5cqi)
+			0 0 / 100% 20cqi,
+		linear-gradient(to right, color-mix(in oklch, var(--gk-violet) 45%, transparent) 0 0.5cqi, transparent 0.5cqi)
+			calc(50% - 22cqi) 0 / 16cqi 100%;
+	animation: gk-art-road-scroll 0.55s linear -0.2s infinite;
+}
+
+/* Two dashed lane lines: three lanes. */
+.gk .gk-art-road__scroll::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: calc(50% - 7.6cqi);
+	width: 15.2cqi;
+	background:
+		repeating-linear-gradient(to bottom, var(--gk-cyan) 0 9cqi, transparent 9cqi 20cqi) left top / 1cqi 100% no-repeat,
+		repeating-linear-gradient(to bottom, var(--gk-cyan) 0 9cqi, transparent 9cqi 20cqi) right top / 1cqi 100%
+			no-repeat;
+	opacity: 0.8;
+}
+
+/* Fades the far floor into the horizon, with a thin glowing horizon line. */
+.gk .gk-art-road__haze {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 38%;
+	height: 13cqi;
+	border-top: 1px solid color-mix(in oklch, var(--gk-violet) 80%, var(--gk-text));
+	box-shadow: 0 -1cqi 4cqi 0 color-mix(in oklch, var(--gk-violet) 45%, transparent);
+	background: linear-gradient(to bottom, var(--gk-bg), transparent);
+}
+
+/* Obstacles start at the vanishing point and grow toward the viewer (translate and scale stay proportional). */
+.gk .gk-art-road__obstacle {
+	--dx: 0cqi;
+	position: absolute;
+	left: 50%;
+	transform-origin: 50% 100%;
+	border-radius: 0.6cqi;
+	animation: gk-art-road-approach 2.7s cubic-bezier(0.7, 0, 0.95, 0.55) infinite;
+}
+
+.gk .gk-art-road__obstacle--block-a,
+.gk .gk-art-road__obstacle--block-b {
+	top: calc(38% - 6cqi);
+	width: 9cqi;
+	height: 6cqi;
+	margin-left: -4.5cqi;
+	border-top: 0.6cqi solid var(--gk-cyan);
+	background: linear-gradient(
+		to bottom,
+		color-mix(in oklch, var(--gk-violet) 75%, var(--gk-bg)),
+		color-mix(in oklch, var(--gk-violet) 30%, var(--gk-bg))
+	);
+	box-shadow: 0 0 3cqi 0 color-mix(in oklch, var(--gk-violet) 50%, transparent);
+}
+
+.gk .gk-art-road__obstacle--block-a {
+	--dx: -14cqi;
+	animation-delay: -0.5s;
+}
+
+.gk .gk-art-road__obstacle--block-b {
+	--dx: 14cqi;
+	animation-delay: -1.85s;
+}
+
+.gk .gk-art-road__obstacle--pillar {
+	--dx: -29cqi;
+	top: calc(38% - 15cqi);
+	width: 3.6cqi;
+	height: 15cqi;
+	margin-left: -1.8cqi;
+	background: linear-gradient(to bottom, var(--gk-cyan), color-mix(in oklch, var(--gk-cyan) 20%, var(--gk-bg)));
+	box-shadow: 0 0 3cqi 0 color-mix(in oklch, var(--gk-cyan) 45%, transparent);
+	animation-delay: -1.2s;
+}
+
+.gk .gk-art-road__ship {
+	position: absolute;
+	left: 50%;
+	bottom: 3.5cqi;
+	width: 15cqi;
+	margin-left: -7.5cqi;
+	overflow: visible;
+	filter: drop-shadow(0 0 1.6cqi color-mix(in oklch, var(--gk-cyan) 70%, transparent));
+	animation: gk-art-road-sway 3.2s ease-in-out -0.8s infinite alternate;
+}
+
+.gk .gk-art-road__ship path {
+	fill: var(--gk-bg-raised);
+	stroke: var(--gk-cyan);
+	stroke-width: 0.7;
+	stroke-linejoin: round;
+}
+
+.gk .gk-art-road__ship .gk-art-road__ship-glow {
+	fill: var(--gk-warm);
+	stroke: none;
+}
+
+@keyframes gk-art-road-scroll {
+	from {
+		transform: translateY(0);
+	}
+	to {
+		transform: translateY(20cqi);
+	}
+}
+
+@keyframes gk-art-road-approach {
+	0% {
+		transform: translate(calc(var(--dx) * 0.06), 2.3cqi) scale(0.06);
+		opacity: 0;
+	}
+	12%,
+	85% {
+		opacity: 1;
+	}
+	100% {
+		transform: translate(calc(var(--dx) * 1.3), 50.4cqi) scale(1.3);
+		opacity: 0;
+	}
+}
+
+@keyframes gk-art-road-sway {
+	from {
+		transform: translateX(-4cqi) rotate(-4deg);
+	}
+	to {
+		transform: translateX(4cqi) rotate(4deg);
+	}
+}

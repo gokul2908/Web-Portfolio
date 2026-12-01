@@ -4,7 +4,6 @@ const user: any = [
 		github: 'gokul2908',
 		metaTitle: 'Gokul Portfolio',
 		logo: './images/gokul_logo.png',
-		contactNo: 8825874403,
 		introText: [
 			'I am Gokulkumar',
 			'Portfolio using React, Typescript, material UI with animations & responsive layout',

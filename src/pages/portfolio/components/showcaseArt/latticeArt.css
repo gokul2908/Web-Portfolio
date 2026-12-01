@@ -1,0 +1,112 @@
+.gk .gk-art-ttt {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	perspective: 90cqi;
+	perspective-origin: 50% 20%;
+	background: radial-gradient(
+		45cqi 26cqi at 50% 58%,
+		color-mix(in oklch, var(--gk-cyan) 16%, transparent),
+		transparent 70%
+	);
+}
+
+.gk .gk-art-ttt__board {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 0.7cqi;
+	width: 40cqi;
+	aspect-ratio: 1;
+	margin-top: 4cqi;
+	padding: 0.7cqi;
+	border-radius: 1.6cqi;
+	background: color-mix(in oklch, var(--gk-cyan) 55%, transparent);
+	box-shadow: 0 0 4cqi 0 color-mix(in oklch, var(--gk-cyan) 30%, transparent);
+	transform-style: preserve-3d;
+	transform: rotateX(58deg) rotateZ(-32deg);
+	animation: gk-art-ttt-turn 9s ease-in-out -2.5s infinite alternate;
+}
+
+.gk .gk-art-ttt__cell {
+	position: relative;
+	display: grid;
+	place-items: center;
+	border-radius: 0.9cqi;
+	background: var(--gk-bg);
+	transform-style: preserve-3d;
+}
+
+.gk .gk-art-ttt__piece {
+	position: relative;
+	width: 62%;
+	aspect-ratio: 1;
+	transform: translateZ(2cqi);
+	transform-style: preserve-3d;
+}
+
+/* X: two crossed bars with a darker offset underneath for a box-like thickness. */
+.gk .gk-art-ttt__piece--x::before,
+.gk .gk-art-ttt__piece--x::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 118%;
+	height: 26%;
+	border-radius: 0.6cqi;
+	background: var(--gk-violet);
+	box-shadow:
+		0.5cqi 0.7cqi 0 0 color-mix(in oklch, var(--gk-violet) 45%, var(--gk-bg)),
+		0 0 2.4cqi 0 color-mix(in oklch, var(--gk-violet) 60%, transparent);
+	transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.gk .gk-art-ttt__piece--x::after {
+	transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* O: a ring. */
+.gk .gk-art-ttt__piece--o {
+	border-radius: 50%;
+	border: 2.2cqi solid var(--gk-cyan);
+	box-shadow:
+		0.5cqi 0.7cqi 0 0 color-mix(in oklch, var(--gk-cyan) 40%, var(--gk-bg)),
+		0 0 2.4cqi 0 color-mix(in oklch, var(--gk-cyan) 55%, transparent);
+}
+
+/* The winning diagonal. */
+.gk .gk-art-ttt__win {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 128%;
+	height: 1.3cqi;
+	border-radius: 1cqi;
+	background: linear-gradient(90deg, transparent, var(--gk-text) 12%, var(--gk-text) 88%, transparent);
+	box-shadow:
+		0 0 2cqi 0.4cqi color-mix(in oklch, var(--gk-violet) 85%, transparent),
+		0 0 6cqi 1cqi color-mix(in oklch, var(--gk-violet) 45%, transparent);
+	transform: translate(-50%, -50%) translateZ(3.4cqi) rotate(45deg);
+	animation: gk-art-ttt-glow 2.6s ease-in-out -1.3s infinite;
+}
+
+@keyframes gk-art-ttt-turn {
+	from {
+		transform: rotateX(58deg) rotateZ(-40deg);
+	}
+	to {
+		transform: rotateX(54deg) rotateZ(-18deg);
+	}
+}
+
+@keyframes gk-art-ttt-glow {
+	0%,
+	100% {
+		opacity: 0.55;
+	}
+	50% {
+		opacity: 1;
+	}
+}

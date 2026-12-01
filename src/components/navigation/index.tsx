@@ -17,7 +17,7 @@ import KeyboardIcon from '@mui/icons-material/Keyboard';
 import SportsEsportsIcon from '@mui/icons-material/SportsEsports';
 import ResumeModal from '../resumeModal';
 
-function ResponsiveAppBar({ logo, navigation, contactNo, resumeLink, email, linkedin }: Props) {
+function ResponsiveAppBar({ logo, navigation, resumeLink, email, linkedin }: Props) {
 	const [anchorElNav, setAnchorElNav] = React.useState<null | HTMLElement>(null);
 	const [isResumeOpen, setIsResumeOpen] = React.useState(false);
 	const navigate = useNavigate();
@@ -223,7 +223,6 @@ import { Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText } fr
 
 interface Props {
 	logo: string;
-	contactNo?: number;
 	navigation: string[];
 	resumeLink?: string;
 	email?: string;

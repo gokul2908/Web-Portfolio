@@ -1,0 +1,150 @@
+.gk .gk-art-kb {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 5cqi;
+	font-family: var(--gk-font-mono);
+	text-transform: uppercase;
+}
+
+/* The starting Keyset, shown as chips with a blinking caret. */
+.gk .gk-art-kb__keyset {
+	display: flex;
+	align-items: center;
+	gap: 1.6cqi;
+	font-size: 3.4cqi;
+	letter-spacing: 0.1em;
+}
+
+.gk .gk-art-kb__chip {
+	display: grid;
+	place-items: center;
+	width: 5.4cqi;
+	height: 5.4cqi;
+	border-radius: 1.2cqi;
+	border: 1px solid var(--gk-heat-line, var(--gk-line));
+	color: var(--gk-text);
+	background: var(--gk-heat-fill, transparent);
+}
+
+.gk .gk-art-kb__caret {
+	width: 0.5cqi;
+	height: 5cqi;
+	margin-left: 0.4cqi;
+	background: var(--gk-cyan);
+	animation: gk-art-kb-blink 1.1s steps(1) -0.3s infinite;
+}
+
+.gk .gk-art-kb__board {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 1.2cqi;
+}
+
+.gk .gk-art-kb__row {
+	display: flex;
+	gap: 1.2cqi;
+}
+
+/* Stagger like a real keyboard. */
+.gk .gk-art-kb__row--1 {
+	margin-left: 2.4cqi;
+}
+
+.gk .gk-art-kb__row--2 {
+	margin-left: 5.6cqi;
+}
+
+.gk .gk-art-kb__key {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 7.4cqi;
+	height: 7.4cqi;
+	border-radius: 1.4cqi;
+	border: 1px solid var(--gk-heat-line, var(--gk-line));
+	background: var(--gk-heat-fill, color-mix(in oklch, var(--gk-bg-raised) 85%, var(--gk-text)));
+	box-shadow: 0 0.7cqi 0 0 color-mix(in oklch, var(--gk-bg) 70%, transparent);
+	color: color-mix(in oklch, var(--gk-text-dim) 70%, transparent);
+	font-size: 2.9cqi;
+	line-height: 1;
+}
+
+/* Home row letters read brightest. */
+.gk .gk-art-kb__row--1 .gk-art-kb__key {
+	color: var(--gk-text);
+}
+
+/* The F and J bumps. */
+.gk .gk-art-kb__key.is-home::after {
+	content: '';
+	position: absolute;
+	bottom: 1.1cqi;
+	width: 1.8cqi;
+	height: 0.35cqi;
+	border-radius: 1cqi;
+	background: currentColor;
+}
+
+.gk .gk-art-kb__row:last-child {
+	align-self: center;
+}
+
+.gk .gk-art-kb__key--space {
+	width: 40cqi;
+	height: 5.4cqi;
+}
+
+/* Heat tint: cyan to violet to warm. */
+.gk .gk-art-kb .is-heat-1 {
+	--gk-heat: var(--gk-cyan);
+}
+
+.gk .gk-art-kb .is-heat-2 {
+	--gk-heat: var(--gk-violet);
+}
+
+.gk .gk-art-kb .is-heat-3 {
+	--gk-heat: var(--gk-warm);
+}
+
+.gk .gk-art-kb :is(.is-heat-1, .is-heat-2, .is-heat-3) {
+	--gk-heat-fill: color-mix(in oklch, var(--gk-heat) 32%, var(--gk-bg-raised));
+	--gk-heat-line: color-mix(in oklch, var(--gk-heat) 70%, transparent);
+	color: var(--gk-text);
+}
+
+.gk .gk-art-kb__key.is-pressing {
+	animation: gk-art-kb-press 2.4s var(--gk-ease) -1.75s infinite;
+}
+
+@keyframes gk-art-kb-press {
+	0%,
+	62%,
+	100% {
+		transform: none;
+		box-shadow: 0 0.7cqi 0 0 color-mix(in oklch, var(--gk-bg) 70%, transparent);
+	}
+	70% {
+		transform: translateY(0.6cqi);
+		box-shadow:
+			0 0.1cqi 0 0 color-mix(in oklch, var(--gk-bg) 70%, transparent),
+			0 0 3cqi 0.4cqi color-mix(in oklch, var(--gk-heat) 70%, transparent);
+	}
+	82% {
+		transform: none;
+		box-shadow:
+			0 0.7cqi 0 0 color-mix(in oklch, var(--gk-bg) 70%, transparent),
+			0 0 2cqi 0 color-mix(in oklch, var(--gk-heat) 30%, transparent);
+	}
+}
+
+@keyframes gk-art-kb-blink {
+	50% {
+		opacity: 0;
+	}
+}

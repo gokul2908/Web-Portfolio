@@ -1,0 +1,210 @@
+/* Contact: a lighter veil that thins toward the bottom so the returning 3D core shows through the empty space. */
+.gk .gk-contact.gk-veil {
+	padding-bottom: 2rem;
+	background: linear-gradient(
+		to bottom,
+		var(--gk-veil) 0%,
+		color-mix(in oklch, var(--gk-bg) 58%, transparent) 45%,
+		color-mix(in oklch, var(--gk-bg) 12%, transparent) 75%,
+		color-mix(in oklch, var(--gk-bg) 45%, transparent) 100%
+	);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+/* The section above blurs the scene behind it; carry that blur into the top of Contact and fade it out, so there
+   is no hard seam where the blurred and the sharp scene meet. */
+.gk .gk-contact.gk-veil {
+	position: relative;
+}
+
+.gk .gk-contact.gk-veil::before {
+	content: '';
+	position: absolute;
+	inset: 0 0 auto;
+	height: 45%;
+	pointer-events: none;
+	-webkit-backdrop-filter: blur(var(--gk-veil-blur));
+	backdrop-filter: blur(var(--gk-veil-blur));
+	-webkit-mask-image: linear-gradient(to bottom, var(--gk-bg) 30%, transparent);
+	mask-image: linear-gradient(to bottom, var(--gk-bg) 30%, transparent);
+}
+
+.gk .gk-contact.gk-veil > * {
+	position: relative;
+}
+
+.gk .gk-contact__inner {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+}
+
+.gk .gk-contact .gk-contact__big {
+	max-width: 15ch;
+	font-size: clamp(2.5rem, 6.5vw, 6rem);
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.035em;
+	text-wrap: balance;
+	text-shadow: 0 2px 24px color-mix(in oklch, var(--gk-bg) 80%, transparent);
+}
+
+/* The email button: the most prominent action in the section. */
+.gk .gk-contact__email {
+	display: inline-flex;
+	align-items: center;
+	gap: 1rem;
+	max-width: 100%;
+	margin-top: clamp(2rem, 5vh, 3rem);
+	padding: 0.9rem 1.25rem 0.9rem 1.4rem;
+	border: 1px solid var(--gk-violet);
+	border-radius: var(--gk-radius-pill);
+	background: linear-gradient(
+		120deg,
+		color-mix(in oklch, var(--gk-violet) 75%, var(--gk-bg)),
+		color-mix(in oklch, var(--gk-violet) 62%, var(--gk-bg))
+	);
+	box-shadow: 0 12px 40px -14px color-mix(in oklch, var(--gk-violet) 80%, transparent);
+	color: var(--gk-text);
+	text-align: left;
+	text-decoration: none;
+	transition:
+		box-shadow 0.35s var(--gk-ease),
+		border-color 0.35s var(--gk-ease);
+}
+
+.gk .gk-contact__email:hover {
+	border-color: var(--gk-text);
+	box-shadow: 0 16px 48px -12px color-mix(in oklch, var(--gk-violet) 95%, transparent);
+}
+
+.gk .gk-contact__email-text {
+	display: grid;
+	min-width: 0;
+	line-height: 1.25;
+}
+
+.gk .gk-contact__email-label {
+	font-family: var(--gk-font-mono);
+	font-size: var(--gk-size-label);
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.gk .gk-contact__email-address {
+	overflow-wrap: anywhere;
+	font-family: var(--gk-font-heading);
+	font-size: clamp(1.0625rem, 2.4vw, 1.375rem);
+	font-weight: 600;
+}
+
+.gk .gk-contact__icon {
+	flex: none;
+	display: block;
+}
+
+/* Other links: pill rows with an arrow that nudges on hover. */
+.gk .gk-contact__links {
+	list-style: none;
+	margin: 1.5rem 0 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.75rem;
+}
+
+.gk .gk-contact__row {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.65rem;
+	min-height: 2.75rem;
+	padding: 0.55rem 1rem 0.55rem 1.1rem;
+	border: 1px solid var(--gk-line);
+	border-radius: var(--gk-radius-pill);
+	/* Opaque, so the labels stay readable wherever the core and its rings pass behind them. */
+	background: var(--gk-bg-raised);
+	color: var(--gk-text);
+	font: inherit;
+	font-weight: 500;
+	text-decoration: none;
+	cursor: pointer;
+	transition:
+		border-color 0.3s var(--gk-ease),
+		background-color 0.3s var(--gk-ease);
+}
+
+.gk .gk-contact__row:hover {
+	border-color: var(--gk-cyan);
+	background: color-mix(in oklch, var(--gk-bg-raised) 85%, var(--gk-text));
+}
+
+.gk .gk-contact__row .gk-contact__icon {
+	color: var(--gk-cyan);
+}
+
+.gk .gk-contact__arrow {
+	display: inline-flex;
+	color: var(--gk-text-dim);
+	transition:
+		transform 0.35s var(--gk-ease),
+		color 0.35s var(--gk-ease);
+}
+
+.gk .gk-contact__email .gk-contact__arrow {
+	color: var(--gk-text);
+}
+
+.gk .gk-contact__arrow .gk-contact__icon {
+	width: 1rem;
+	height: 1rem;
+}
+
+.gk .gk-contact__row:hover .gk-contact__arrow,
+.gk .gk-contact__row:focus-visible .gk-contact__arrow,
+.gk .gk-contact__email:hover .gk-contact__arrow,
+.gk .gk-contact__email:focus-visible .gk-contact__arrow {
+	color: var(--gk-cyan);
+	transform: translateX(4px);
+}
+
+.gk .gk-contact__email:hover .gk-contact__arrow,
+.gk .gk-contact__email:focus-visible .gk-contact__arrow {
+	color: var(--gk-text);
+}
+
+/* Open space where the 3D core comes to rest, centred and low (the contact pose aims at its middle). */
+.gk .gk-contact__space {
+	height: clamp(13rem, 45svh, 30rem);
+}
+
+.gk .gk-contact__footer {
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--gk-line);
+	font-size: var(--gk-size-small);
+	color: var(--gk-text-dim);
+	text-align: center;
+}
+
+@media (min-width: 900px) {
+	.gk .gk-contact__space {
+		height: clamp(16rem, 42vh, 28rem);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gk .gk-contact__email,
+	.gk .gk-contact__row,
+	.gk .gk-contact__arrow {
+		transition: none;
+	}
+
+	.gk .gk-contact__row:hover .gk-contact__arrow,
+	.gk .gk-contact__row:focus-visible .gk-contact__arrow,
+	.gk .gk-contact__email:hover .gk-contact__arrow,
+	.gk .gk-contact__email:focus-visible .gk-contact__arrow {
+		transform: none;
+	}
+}

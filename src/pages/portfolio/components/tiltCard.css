@@ -1,0 +1,154 @@
+/* TiltCard. The root holds the perspective and the pointer variables; the card surface rotates. */
+
+.gk .gk-tilt {
+	--gk-tilt-x: 0.5;
+	--gk-tilt-y: 0;
+	--gk-tilt-max: 8deg;
+	--gk-tilt-lift: -4px;
+	display: grid;
+	height: 100%;
+	perspective: var(--gk-tilt-perspective, 1200px);
+}
+
+/* Never give the card overflow, opacity, filter or isolation: each one flattens the 3D layers. */
+.gk .gk-tilt__card {
+	position: relative;
+	min-width: 0;
+	border-radius: var(--gk-radius-card);
+	background:
+		linear-gradient(160deg, color-mix(in oklch, var(--gk-violet) 7%, transparent), transparent 45%),
+		color-mix(in oklch, var(--gk-bg-raised) 92%, transparent);
+	box-shadow: 0 1px 0 0 color-mix(in oklch, var(--gk-text) 6%, transparent) inset;
+	transition:
+		transform 0.5s var(--gk-ease),
+		box-shadow 0.5s var(--gk-ease);
+}
+
+/* Gradient edge: a 1px ring drawn with a mask, plus a glow that sits nearest the pointer. */
+.gk .gk-tilt__edge,
+.gk .gk-tilt__glare {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+}
+
+.gk .gk-tilt__edge {
+	padding: 1px;
+	background: linear-gradient(
+		150deg,
+		color-mix(in oklch, var(--gk-violet) 45%, transparent),
+		var(--gk-line) 35%,
+		var(--gk-line) 65%,
+		color-mix(in oklch, var(--gk-cyan) 35%, transparent)
+	);
+	-webkit-mask:
+		linear-gradient(#000 0 0) content-box,
+		linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask:
+		linear-gradient(#000 0 0) content-box exclude,
+		linear-gradient(#000 0 0);
+}
+
+.gk .gk-tilt__edge::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(
+		26rem circle at calc(var(--gk-tilt-x) * 100%) calc(var(--gk-tilt-y) * 100%),
+		var(--gk-cyan),
+		color-mix(in oklch, var(--gk-violet) 70%, transparent) 30%,
+		transparent 65%
+	);
+	opacity: 0;
+	transition: opacity 0.4s var(--gk-ease);
+}
+
+.gk .gk-tilt__glare {
+	background: radial-gradient(
+		circle at calc(var(--gk-tilt-x) * 100%) calc(var(--gk-tilt-y) * 100%),
+		color-mix(in oklch, var(--gk-text) 11%, transparent),
+		transparent 45%
+	);
+	opacity: 0;
+	transition: opacity 0.4s var(--gk-ease);
+}
+
+/* Hover and keyboard focus brighten the edge in every mode, including reduced motion and touch. */
+.gk .gk-tilt:hover .gk-tilt__edge::after,
+.gk .gk-tilt:focus-within .gk-tilt__edge::after,
+.gk .gk-tilt.is-tilting .gk-tilt__edge::after {
+	opacity: 1;
+}
+
+.gk .gk-tilt:hover .gk-tilt__card,
+.gk .gk-tilt:focus-within .gk-tilt__card {
+	box-shadow:
+		0 1px 0 0 color-mix(in oklch, var(--gk-text) 8%, transparent) inset,
+		0 28px 60px -32px color-mix(in oklch, var(--gk-violet) 55%, transparent);
+}
+
+/* Depth layers are not hit-testable, so the card's stretched action underneath gets the click. */
+.gk .gk-tilt-layer {
+	pointer-events: none;
+}
+
+/* Lift and tilt only where motion is welcome and the pointer is precise. */
+@media (prefers-reduced-motion: no-preference) {
+	@media not all and (pointer: coarse) {
+		.gk .gk-tilt-layer {
+			transition: transform 0.6s var(--gk-ease);
+		}
+
+		/* Keyboard focus: the same lifted look as hover, without a pointer to follow. */
+		.gk .gk-tilt:focus-within .gk-tilt__card {
+			transform-style: preserve-3d;
+			transform: translateY(var(--gk-tilt-lift));
+		}
+
+		.gk .gk-tilt:focus-within .gk-tilt-layer,
+		.gk .gk-tilt.is-tilting:not(.is-returning) .gk-tilt-layer {
+			transform: translateZ(var(--gk-tilt-z, 20px));
+		}
+
+		.gk .gk-tilt.is-tilting .gk-tilt__card {
+			transform-style: preserve-3d;
+			transform: translateY(var(--gk-tilt-lift)) rotateX(calc((0.5 - var(--gk-tilt-y)) * 2 * var(--gk-tilt-max)))
+				rotateY(calc((var(--gk-tilt-x) - 0.5) * 2 * var(--gk-tilt-max)));
+			transition:
+				transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1),
+				box-shadow 0.5s var(--gk-ease);
+			will-change: transform;
+		}
+
+		.gk .gk-tilt.is-tilting .gk-tilt__glare {
+			opacity: 1;
+		}
+
+		/* Spring back to flat; TiltCard removes both classes once it has settled. linear() is written out (not in a
+		   custom property) so browsers without it fall back to the ease declared just above. */
+		.gk .gk-tilt.is-returning .gk-tilt__card {
+			transform: translateY(0) rotateX(0deg) rotateY(0deg);
+			transition:
+				transform 0.75s var(--gk-ease),
+				box-shadow 0.5s var(--gk-ease);
+			transition:
+				transform 0.75s linear(0, 0.29, 0.75, 1.04, 1.13, 1.1, 1.04, 1, 0.985, 0.99, 1),
+				box-shadow 0.5s var(--gk-ease);
+		}
+
+		.gk .gk-tilt.is-returning .gk-tilt__glare {
+			opacity: 0;
+		}
+
+		.gk .gk-tilt.is-returning .gk-tilt-layer {
+			transition: transform 0.75s var(--gk-ease);
+			transition: transform 0.75s linear(0, 0.29, 0.75, 1.04, 1.13, 1.1, 1.04, 1, 0.985, 0.99, 1);
+		}
+
+		.gk .gk-tilt.is-returning:focus-within .gk-tilt__card {
+			transform: translateY(var(--gk-tilt-lift)) rotateX(0deg) rotateY(0deg);
+		}
+	}
+}

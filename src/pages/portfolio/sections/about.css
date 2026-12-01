@@ -1,0 +1,143 @@
+/* About: sticky intro on the left, timeline with a hairline rail and glowing nodes on the right. */
+.gk .gk-about__grid {
+	display: grid;
+	gap: 3rem;
+}
+
+.gk .gk-about__text {
+	margin-top: 1.5rem;
+	max-width: 34rem;
+	color: var(--gk-text-dim);
+}
+
+.gk .gk-timeline {
+	--gk-rail-x: 0.4375rem;
+	position: relative;
+	list-style: none;
+	margin: 0;
+	padding: 0 0 0 2.25rem;
+	display: grid;
+	gap: 3rem;
+}
+
+/* The rail: a hairline that fades out at both ends. */
+.gk .gk-timeline::before {
+	content: '';
+	position: absolute;
+	top: 0.5rem;
+	bottom: 0.5rem;
+	left: var(--gk-rail-x);
+	width: 1px;
+	background: linear-gradient(
+		to bottom,
+		color-mix(in oklch, var(--gk-cyan) 55%, transparent),
+		var(--gk-line) 30%,
+		var(--gk-line) 80%,
+		transparent
+	);
+}
+
+.gk .gk-timeline__item {
+	position: relative;
+}
+
+.gk .gk-timeline__node {
+	position: absolute;
+	top: 0.35rem;
+	left: calc(var(--gk-rail-x) - 2.25rem - 0.4375rem);
+	width: 0.875rem;
+	height: 0.875rem;
+	border-radius: 50%;
+	border: 1px solid color-mix(in oklch, var(--gk-violet) 70%, var(--gk-text));
+	background: var(--gk-bg);
+	box-shadow: 0 0 12px color-mix(in oklch, var(--gk-violet) 55%, transparent);
+}
+
+.gk .gk-timeline__item.is-current .gk-timeline__node {
+	border-color: var(--gk-cyan);
+	background: var(--gk-cyan);
+	box-shadow:
+		0 0 0 4px color-mix(in oklch, var(--gk-cyan) 18%, transparent),
+		0 0 18px color-mix(in oklch, var(--gk-cyan) 70%, transparent);
+	animation: gk-about-pulse 2.4s var(--gk-ease) infinite;
+}
+
+@keyframes gk-about-pulse {
+	0% {
+		box-shadow:
+			0 0 0 0 color-mix(in oklch, var(--gk-cyan) 45%, transparent),
+			0 0 18px color-mix(in oklch, var(--gk-cyan) 70%, transparent);
+	}
+
+	70%,
+	100% {
+		box-shadow:
+			0 0 0 12px transparent,
+			0 0 18px color-mix(in oklch, var(--gk-cyan) 70%, transparent);
+	}
+}
+
+.gk .gk-timeline__when {
+	font-family: var(--gk-font-mono);
+	font-size: var(--gk-size-label);
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--gk-text-dim);
+}
+
+.gk .gk-timeline__item.is-current .gk-timeline__when {
+	color: var(--gk-cyan);
+}
+
+.gk .gk-timeline__company {
+	margin-top: 0.5rem;
+}
+
+.gk .gk-timeline__role {
+	margin-top: 0.25rem;
+	color: var(--gk-text-dim);
+}
+
+.gk .gk-timeline__points {
+	list-style: none;
+	margin: 1rem 0 0;
+	padding: 0;
+	display: grid;
+	gap: 0.5rem;
+	font-size: var(--gk-size-small);
+	color: var(--gk-text-dim);
+}
+
+.gk .gk-timeline__points li {
+	position: relative;
+	padding-left: 1.1rem;
+}
+
+.gk .gk-timeline__points li::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 0.7em;
+	width: 0.45rem;
+	height: 1px;
+	background: var(--gk-cyan);
+}
+
+@media (min-width: 900px) {
+	.gk .gk-about__grid {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: clamp(3rem, 6vw, 6rem);
+	}
+
+	.gk .gk-about__intro {
+		position: sticky;
+		top: calc(var(--gk-nav-h) + 2rem);
+		align-self: start;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gk .gk-timeline__item.is-current .gk-timeline__node {
+		animation: none;
+	}
+}

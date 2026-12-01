@@ -1,0 +1,224 @@
+/* Showcases (#work). One column on phones, two from 720px; the first card spans both columns. */
+
+.gk .gk-showcases__head {
+	max-width: 42rem;
+}
+
+.gk .gk-showcases {
+	list-style: none;
+	margin: clamp(2.5rem, 6vw, 4rem) 0 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--gk-gap);
+}
+
+.gk .gk-showcases__item {
+	display: grid;
+	min-width: 0;
+}
+
+@media (min-width: 45em) {
+	.gk .gk-showcases {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.gk .gk-showcases__item--feature {
+		grid-column: 1 / -1;
+	}
+}
+
+/* Card surface (TiltCard's .gk-tilt__card). Every content block is a direct child, so depth layers work. */
+.gk .gk-showcase {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.85rem;
+	padding: clamp(0.875rem, 2.5vw, 1.25rem) clamp(0.875rem, 2.5vw, 1.25rem) clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.gk .gk-showcase > * {
+	max-width: 100%;
+}
+
+.gk .gk-showcase__art {
+	--gk-tilt-z: 18px;
+	align-self: stretch;
+	margin-bottom: 0.5rem;
+}
+
+.gk .gk-showcase__kind,
+.gk .gk-showcase__title,
+.gk .gk-showcase__desc,
+.gk .gk-showcase__tech {
+	margin-inline: 0.25rem;
+}
+
+/* Kind tag: mono label with a coloured dot; the text itself stays in high-contrast dim white. */
+.gk .gk-showcase__kind {
+	--gk-tilt-z: 30px;
+	--gk-kind: var(--gk-cyan);
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	font-family: var(--gk-font-mono);
+	font-size: var(--gk-size-label);
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--gk-text-dim);
+}
+
+.gk .gk-showcase__kind::before {
+	content: '';
+	width: 0.45rem;
+	height: 0.45rem;
+	border-radius: 50%;
+	background: var(--gk-kind);
+	box-shadow: 0 0 0.6rem var(--gk-kind);
+}
+
+.gk .gk-showcase__kind--game {
+	--gk-kind: var(--gk-violet);
+}
+
+.gk .gk-showcase__kind--tool {
+	--gk-kind: var(--gk-warm);
+}
+
+.gk .gk-showcase__title {
+	--gk-tilt-z: 40px;
+	font-size: clamp(1.375rem, 2.2vw, 1.625rem);
+}
+
+.gk .gk-showcase__desc {
+	--gk-tilt-z: 12px;
+	color: var(--gk-text-dim);
+	font-size: var(--gk-size-small);
+	line-height: 1.6;
+}
+
+.gk .gk-showcase__tech {
+	--gk-tilt-z: 24px;
+	list-style: none;
+	margin-block: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+}
+
+.gk .gk-showcase__tech .gk-pill {
+	padding: 0.2rem 0.7rem;
+	font-size: 0.8125rem;
+	background: color-mix(in oklch, var(--gk-bg) 45%, transparent);
+}
+
+/*
+ * The action. It must stay unpositioned and untransformed so its ::after covers the whole card: that makes the
+ * card clickable while the action remains the card's only focusable control.
+ */
+.gk .gk-showcase__action {
+	margin-top: auto;
+	margin-inline: 0.25rem;
+	gap: 0.6rem;
+}
+
+.gk .gk-showcase__action::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: var(--gk-radius-card);
+	cursor: pointer;
+}
+
+.gk .gk-showcase__icon {
+	width: 1rem;
+	height: 1rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.6;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	transition: transform 0.4s var(--gk-ease);
+}
+
+.gk .gk-tilt:hover .gk-showcase__action,
+.gk .gk-showcase__action:focus-visible {
+	border-color: var(--gk-cyan);
+}
+
+.gk .gk-tilt:hover .gk-showcase__icon,
+.gk .gk-showcase__action:focus-visible .gk-showcase__icon {
+	transform: translateX(3px);
+}
+
+/* Keyboard focus: a ring around the whole card as well as the control's own outline. */
+.gk .gk-tilt:has(.gk-showcase__action:focus-visible) .gk-tilt__card {
+	outline: 2px solid var(--gk-cyan);
+	outline-offset: 4px;
+}
+
+/* Feature card: art beside the text once there is room. */
+@media (min-width: 60em) {
+	.gk .gk-showcases__item--feature .gk-tilt {
+		--gk-tilt-perspective: 2200px;
+	}
+
+	.gk .gk-showcase--feature {
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+		grid-template-rows: 1fr auto auto auto auto auto 1fr;
+		grid-template-areas:
+			'art .'
+			'art kind'
+			'art title'
+			'art desc'
+			'art tech'
+			'art action'
+			'art .';
+		column-gap: clamp(1.75rem, 3.5vw, 3rem);
+		row-gap: 0.9rem;
+		padding: 1.25rem clamp(1.5rem, 3vw, 2.5rem) 1.25rem 1.25rem;
+	}
+
+	.gk .gk-showcase--feature .gk-showcase__art {
+		grid-area: art;
+		align-self: center;
+		margin-bottom: 0;
+	}
+
+	.gk .gk-showcase--feature .gk-showcase__kind {
+		grid-area: kind;
+	}
+
+	.gk .gk-showcase--feature .gk-showcase__title {
+		grid-area: title;
+		font-size: clamp(1.75rem, 2.8vw, 2.375rem);
+	}
+
+	.gk .gk-showcase--feature .gk-showcase__desc {
+		grid-area: desc;
+		font-size: var(--gk-size-body);
+	}
+
+	.gk .gk-showcase--feature .gk-showcase__tech {
+		grid-area: tech;
+	}
+
+	.gk .gk-showcase--feature .gk-showcase__action {
+		grid-area: action;
+		justify-self: start;
+		margin-top: 0.5rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gk .gk-showcase__icon {
+		transition: none;
+	}
+
+	.gk .gk-tilt:hover .gk-showcase__icon,
+	.gk .gk-showcase__action:focus-visible .gk-showcase__icon {
+		transform: none;
+	}
+}
