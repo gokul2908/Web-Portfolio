@@ -11,38 +11,47 @@ interface Player {
 function TicTacToe3D(): ReactElement {
 	const mountRef = useRef<HTMLDivElement>(null);
 
+	// three.js cannot parse oklch() and <input type="color"> needs #rrggbb, so colours here are hex.
 	const [player1, setPlayer1] = useState<Player>({
 		name: '',
-		color: 'oklch(0.63 0.26 29)',
+		color: '#ef4444',
 		mark: 'X',
 	});
 	const [player2, setPlayer2] = useState<Player>({
 		name: '',
-		color: 'oklch(0.70 0.15 250)',
+		color: '#3b82f6',
 		mark: 'O',
 	});
 	const [currentPlayer, setCurrentPlayer] = useState<Player | null>(null);
 	const [gameStarted, setGameStarted] = useState(false);
 	const [winner, setWinner] = useState<string | null>(null);
+	const [isDraw, setIsDraw] = useState(false);
+	// Bumped by "Play again" so the board is rebuilt.
+	const [round, setRound] = useState(0);
+
+	// The scene effect runs once per round, so its click handler reads the live game state from this ref
+	// instead of from values captured when the effect started.
+	const gameRef = useRef<{ players: [Player, Player]; turn: Player | null; over: boolean }>({
+		players: [player1, player2],
+		turn: null,
+		over: false,
+	});
 
 	useEffect(() => {
-		if (!mountRef.current || !gameStarted) return;
+		const mount = mountRef.current;
+		if (!mount || !gameStarted) return;
 
 		// Scene Setup
 		const scene = new THREE.Scene();
-		scene.background = new THREE.Color('oklch(0.97 0 0)');
+		scene.background = new THREE.Color('#f5f5f5');
 
-		const camera = new THREE.PerspectiveCamera(
-			45,
-			mountRef.current.clientWidth / mountRef.current.clientHeight,
-			0.1,
-			1000,
-		);
+		const camera = new THREE.PerspectiveCamera(45, mount.clientWidth / mount.clientHeight, 0.1, 1000);
 		camera.position.set(4, 6, 4);
 
 		const renderer = new THREE.WebGLRenderer({ antialias: true });
-		renderer.setSize(mountRef.current.clientWidth, mountRef.current.clientHeight);
-		mountRef.current.appendChild(renderer.domElement);
+		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+		renderer.setSize(mount.clientWidth, mount.clientHeight);
+		mount.appendChild(renderer.domElement);
 
 		const controls = new OrbitControls(camera, renderer.domElement);
 		controls.enableDamping = true;
@@ -65,7 +74,7 @@ function TicTacToe3D(): ReactElement {
 		for (let row = 0; row < gridSize; row++) {
 			for (let col = 0; col < gridSize; col++) {
 				const cellMat = new THREE.MeshStandardMaterial({
-					color: 'oklch(0.88 0 0)',
+					color: '#d9d9d9',
 					side: THREE.DoubleSide,
 				});
 				const cell = new THREE.Mesh(cellGeo, cellMat);
@@ -78,10 +87,11 @@ function TicTacToe3D(): ReactElement {
 				// Border lines
 				const border = new THREE.LineSegments(
 					new THREE.EdgesGeometry(cellGeo),
-					new THREE.LineBasicMaterial({ color: 'oklch(0.68 0 0)' }),
+					new THREE.LineBasicMaterial({ color: '#4d4d4d' }),
 				);
 				border.rotation.x = -Math.PI / 2;
-				border.position.copy(cell.position);
+				// Lifted a hair above the cells, or the lines flicker into them.
+				border.position.copy(cell.position).setY(0.005);
 				scene.add(border);
 			}
 		}
@@ -89,9 +99,8 @@ function TicTacToe3D(): ReactElement {
 		// Raycaster
 		const raycaster = new THREE.Raycaster();
 		const mouse = new THREE.Vector2();
-		const marks: THREE.Mesh[] = [];
 
-		function checkWinCondition() {
+		function checkWinCondition(): 'X' | 'O' | null {
 			const boardState: (null | 'X' | 'O')[][] = Array.from({ length: 3 }, () => Array(3).fill(null));
 			cells.forEach((cell) => {
 				boardState[cell.userData.row][cell.userData.col] = cell.userData.mark;
@@ -120,8 +129,19 @@ function TicTacToe3D(): ReactElement {
 			return null;
 		}
 
+		// A drag orbits the camera; only a press and release in the same spot places a piece.
+		let downX = 0;
+		let downY = 0;
+		const onPointerDown = (event: PointerEvent) => {
+			downX = event.clientX;
+			downY = event.clientY;
+		};
+
 		const onClick = (event: MouseEvent) => {
-			if (winner) return;
+			const game = gameRef.current;
+			const player = game.turn;
+			if (game.over || !player) return;
+			if (Math.hypot(event.clientX - downX, event.clientY - downY) > 6) return;
 
 			const rect = renderer.domElement.getBoundingClientRect();
 			mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
@@ -129,53 +149,56 @@ function TicTacToe3D(): ReactElement {
 
 			raycaster.setFromCamera(mouse, camera);
 			const intersects = raycaster.intersectObjects(cells);
+			if (intersects.length === 0) return;
 
-			if (intersects.length > 0) {
-				const cell = intersects[0].object as THREE.Mesh & {
-					userData: any;
-				};
-				if (cell.userData.mark) return; // Already filled
+			const cell = intersects[0].object;
+			if (cell.userData.mark) return; // Already filled
 
-				const markMesh =
-					currentPlayer?.mark === 'X'
-						? new THREE.Mesh(
-								new THREE.BoxGeometry(0.8, 0.2, 0.8),
-								new THREE.MeshStandardMaterial({
-									color: currentPlayer?.color,
-								}),
-							)
-						: new THREE.Mesh(
-								new THREE.TorusGeometry(0.4, 0.15, 16, 100),
-								new THREE.MeshStandardMaterial({
-									color: currentPlayer?.color,
-								}),
-							);
+			const material = new THREE.MeshStandardMaterial({ color: player.color });
+			const markMesh =
+				player.mark === 'X'
+					? new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.2, 0.8), material)
+					: new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.15, 16, 100), material);
 
-				if (currentPlayer?.mark === 'O') {
-					markMesh.rotation.x = Math.PI / 2;
-				}
-
-				markMesh.position.copy(cell.position).setY(0.2);
-				scene.add(markMesh);
-				marks.push(markMesh);
-
-				cell.userData.mark = currentPlayer?.mark;
-
-				const win = checkWinCondition();
-				if (win) {
-					setWinner(win === player1.mark ? player1.name : player2.name);
-					return;
-				}
-
-				setCurrentPlayer((prev) => (prev?.mark === player1.mark ? player2 : player1));
+			if (player.mark === 'O') {
+				markMesh.rotation.x = Math.PI / 2;
 			}
+
+			markMesh.position.copy(cell.position).setY(0.2);
+			scene.add(markMesh);
+
+			cell.userData.mark = player.mark;
+
+			if (checkWinCondition()) {
+				game.over = true;
+				setWinner(player.name);
+				return;
+			}
+			if (cells.every((c) => c.userData.mark)) {
+				game.over = true;
+				setIsDraw(true);
+				return;
+			}
+
+			const next = player.mark === game.players[0].mark ? game.players[1] : game.players[0];
+			game.turn = next;
+			setCurrentPlayer(next);
 		};
 
+		renderer.domElement.addEventListener('pointerdown', onPointerDown);
 		renderer.domElement.addEventListener('click', onClick);
 
+		const onResize = () => {
+			camera.aspect = mount.clientWidth / mount.clientHeight;
+			camera.updateProjectionMatrix();
+			renderer.setSize(mount.clientWidth, mount.clientHeight);
+		};
+		window.addEventListener('resize', onResize);
+
 		// Animate
+		let frame = 0;
 		const animate = () => {
-			requestAnimationFrame(animate);
+			frame = requestAnimationFrame(animate);
 			controls.update();
 			renderer.render(scene, camera);
 		};
@@ -183,17 +206,33 @@ function TicTacToe3D(): ReactElement {
 
 		// Cleanup
 		return () => {
+			cancelAnimationFrame(frame);
+			window.removeEventListener('resize', onResize);
+			renderer.domElement.removeEventListener('pointerdown', onPointerDown);
 			renderer.domElement.removeEventListener('click', onClick);
-			mountRef.current?.removeChild(renderer.domElement);
+			controls.dispose();
+			scene.traverse((object) => {
+				if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments) {
+					object.geometry.dispose();
+					(object.material as THREE.Material).dispose();
+				}
+			});
+			renderer.dispose();
+			renderer.domElement.remove();
 		};
-	}, [gameStarted, player1, player2]);
+	}, [gameStarted, round]);
 
 	const startGame = () => {
+		const p1 = { ...player1, name: player1.name.trim() || 'Player 1' };
+		const p2 = { ...player2, name: player2.name.trim() || 'Player 2' };
 		// Random first player
-		const first = Math.random() < 0.5 ? player1 : player2;
+		const first = Math.random() < 0.5 ? p1 : p2;
+		gameRef.current = { players: [p1, p2], turn: first, over: false };
 		setCurrentPlayer(first);
 		setWinner(null);
+		setIsDraw(false);
 		setGameStarted(true);
+		setRound((n) => n + 1);
 	};
 
 	return (
@@ -213,7 +252,7 @@ function TicTacToe3D(): ReactElement {
 										name: e.target.value,
 									})
 								}
-								className="p-2 text-black rounded"
+								className="p-2 bg-white text-black placeholder-gray-500 rounded"
 							/>
 							<input
 								type="color"
@@ -238,7 +277,7 @@ function TicTacToe3D(): ReactElement {
 										name: e.target.value,
 									})
 								}
-								className="p-2 text-black rounded"
+								className="p-2 bg-white text-black placeholder-gray-500 rounded"
 							/>
 							<input
 								type="color"
@@ -261,11 +300,16 @@ function TicTacToe3D(): ReactElement {
 
 			{gameStarted && (
 				<div className="absolute top-4 left-4 z-10 p-2 bg-black bg-opacity-50 rounded">
-					{winner ? (
-						<div className="text-lg font-bold">{winner} Wins!</div>
+					{winner || isDraw ? (
+						<div className="flex items-center gap-3">
+							<div className="text-lg font-bold">{winner ? `${winner} wins!` : 'It is a draw.'}</div>
+							<button onClick={startGame} className="px-3 py-1 bg-blue-500 hover:bg-blue-600 rounded">
+								Play again
+							</button>
+						</div>
 					) : (
 						<div className="text-lg">
-							Current Turn:{' '}
+							Current turn:{' '}
 							<span style={{ color: currentPlayer?.color }}>
 								{currentPlayer?.name} ({currentPlayer?.mark})
 							</span>
